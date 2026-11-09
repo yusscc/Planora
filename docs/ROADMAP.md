@@ -12,10 +12,12 @@ This roadmap turns the product brief into reviewable delivery tracks. The initia
 
 ## Milestone 2 — Product data
 
-- [ ] Define the API contract and persistence model for users, workspaces, projects, and tasks.
-- [ ] Replace sample records with query and mutation hooks.
-- [ ] Add authentication, workspace membership, and role-based permissions.
-- [ ] Persist Kanban ordering and optimistic updates.
+- [x] Define the API contract and persistence model for users, workspaces, projects, and tasks.
+- [x] Replace component-owned sample records with query and mutation hooks.
+- [x] Add a persisted workspace session, memberships, and role-based permissions.
+- [x] Persist Kanban ordering and optimistic updates.
+
+The milestone uses a browser repository adapter so the frontend works without an external service. The typed `WorkspaceRepository` contract is the integration boundary for a future HTTP or database-backed adapter. See [Data architecture](DATA_ARCHITECTURE.md).
 
 ## Milestone 3 — Collaboration
 

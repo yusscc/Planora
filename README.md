@@ -20,5 +20,9 @@ Use `npm run build` and `npm run lint` before submitting changes.
 - Calendar schedule
 - Team directory and capacity
 - Delivery reports
+- Versioned local persistence behind a typed repository contract
+- Persisted workspace sessions with admin, member, and viewer permissions
 
 The UI follows Planora's indigo design system with an 8px spacing scale, Inter typography, accessible controls, and responsive layouts.
+
+Product data currently uses a local browser adapter. See [docs/DATA_ARCHITECTURE.md](docs/DATA_ARCHITECTURE.md) for the model and backend integration boundary.
