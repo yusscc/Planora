@@ -11,6 +11,8 @@ npm run dev
 
 Use `npm run build` and `npm run lint` before submitting changes.
 
+Run `npm test` for unit and interaction coverage and `npm run test:e2e` for browser flows and accessibility checks. See [docs/QUALITY.md](docs/QUALITY.md) for CI and release details.
+
 ## Product areas
 
 - Dashboard overview and activity metrics

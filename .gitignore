@@ -3,3 +3,6 @@ dist
 .DS_Store
 *.local
 *.log
+test-results
+playwright-report
+coverage

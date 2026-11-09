@@ -30,10 +30,12 @@ Collaboration records use schema version 2 and migrate existing version 1 browse
 
 ## Milestone 4 — Quality and release
 
-- [ ] Add component and interaction tests for task editing and Kanban movement.
-- [ ] Add end-to-end coverage for core project-management flows.
-- [ ] Run accessibility checks and keyboard testing.
-- [ ] Add production observability, error handling, and deployment configuration.
+- [x] Add component and interaction tests for task editing and Kanban movement.
+- [x] Add end-to-end coverage for core project-management flows.
+- [x] Run accessibility checks and keyboard testing.
+- [x] Add production observability, error handling, and deployment configuration.
+
+CI runs linting, unit tests, production builds, browser flows, and axe checks. GitHub Pages publishing remains a manual workflow so releases are intentional. See [Quality and release](QUALITY.md).
 
 ## Design review dependency
 
