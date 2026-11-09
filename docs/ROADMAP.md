@@ -37,6 +37,15 @@ Collaboration records use schema version 2 and migrate existing version 1 browse
 
 CI runs linting, unit tests, production builds, browser flows, and axe checks. GitHub Pages publishing remains a manual workflow so releases are intentional. See [Quality and release](QUALITY.md).
 
+## Milestone 5 — Productivity and data portability
+
+- [x] Add Ctrl/Cmd-K global search across tasks, projects, and teammates.
+- [x] Add functional task search, status and priority filters, and sorting.
+- [x] Export task reports as CSV.
+- [x] Export and restore validated workspace backups.
+
+These workflows remain local-first and require no external account or service. See [Productivity workflows](PRODUCTIVITY.md).
+
 ## Design review dependency
 
 The supplied Dribbble pages must be reviewed once the environment can access `dribbble.com`. The current implementation follows the written design constraints without copying proprietary assets. A focused visual review should cover spacing, card density, hierarchy, responsive behavior, and interaction states.

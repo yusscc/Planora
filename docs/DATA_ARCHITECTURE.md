@@ -23,3 +23,5 @@ Task edits and Kanban moves use optimistic updates. The hook updates the interfa
 `LocalWorkspaceRepository` stores the versioned snapshot under `planora.workspace.v1` in `localStorage`. Initial data is copied from `src/data/seed.ts` only when no saved workspace exists or stored data cannot be read.
 
 To connect a backend, implement `WorkspaceRepository` with authenticated HTTP calls and inject that adapter into `useWorkspace`. The UI mutation and rollback behavior can remain unchanged.
+
+The repository also owns JSON export and validated restore operations. Imports require schema version 2 plus workspace, user, project, and task collections before replacing persisted data.

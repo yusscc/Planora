@@ -138,5 +138,7 @@ export interface WorkspaceRepository {
   updatePreferences(preferences: UserPreferences): Promise<UserPreferences>
   inviteMember(email: string, role: WorkspaceRole, projectId?: string): Promise<WorkspaceSnapshot>
   createCalendarEvent(title: string, day: number, color: string): Promise<WorkspaceSnapshot>
+  exportSnapshot(): Promise<string>
+  importSnapshot(serialized: string): Promise<WorkspaceSnapshot>
   reset(): Promise<WorkspaceSnapshot>
 }

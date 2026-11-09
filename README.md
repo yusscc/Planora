@@ -26,6 +26,7 @@ Run `npm test` for unit and interaction coverage and `npm run test:e2e` for brow
 - Persisted workspace sessions with admin, member, and viewer permissions
 - Task discussions, mentions, notification preferences, and activity history
 - Workspace invitations and shared calendar events
+- Global workspace search, task filters, CSV reports, and portable JSON backups
 
 The UI follows Planora's indigo design system with an 8px spacing scale, Inter typography, accessible controls, and responsive layouts.
 

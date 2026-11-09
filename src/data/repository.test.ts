@@ -40,4 +40,15 @@ describe('workspace repository', () => {
     expect(migrated.tasks).toHaveLength(initialSnapshot.tasks.length)
     expect(migrated.comments).toEqual([])
   })
+
+  it('exports and restores a validated workspace backup', async () => {
+    const original = await workspaceRepository.getSnapshot()
+    const serialized = await workspaceRepository.exportSnapshot()
+    await workspaceRepository.saveTask({ ...original.tasks[0], title: 'Temporary title' })
+
+    const restored = await workspaceRepository.importSnapshot(serialized)
+
+    expect(restored.tasks[0].title).toBe(original.tasks[0].title)
+    await expect(workspaceRepository.importSnapshot('{"version":2}')).rejects.toThrow('Invalid Planora workspace backup')
+  })
 })

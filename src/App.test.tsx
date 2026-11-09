@@ -46,4 +46,30 @@ describe('Planora interactions', () => {
     await user.keyboard('{Enter}')
     expect(await screen.findByRole('heading', { name: 'Projects' })).toBeInTheDocument()
   })
+
+  it('opens a task from global keyboard search', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText('Good morning, Leyla')
+
+    await user.keyboard('{Control>}k{/Control}')
+    const search = screen.getByRole('textbox', { name: 'Global search' })
+    expect(search).toHaveFocus()
+    await user.type(search, 'billing')
+    await user.click(await screen.findByRole('button', { name: /QA billing flow/ }))
+
+    expect(await screen.findByText('Task details')).toBeInTheDocument()
+  })
+
+  it('filters tasks by status and priority', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(await screen.findByRole('button', { name: /^Tasks/ }))
+
+    await user.selectOptions(screen.getByLabelText('Filter by status'), 'Completed')
+    await user.selectOptions(screen.getByLabelText('Filter by priority'), 'Medium')
+
+    expect(screen.getByText('Navigation accessibility')).toBeInTheDocument()
+    expect(screen.queryByText('Q4 stakeholder report')).not.toBeInTheDocument()
+  })
 })

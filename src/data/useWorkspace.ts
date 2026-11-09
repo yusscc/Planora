@@ -75,6 +75,13 @@ export function useWorkspace() {
     catch { setError('The calendar event could not be created.') }
   }, [snapshot])
 
+  const exportWorkspace = useCallback(() => workspaceRepository.exportSnapshot(), [])
+
+  const importWorkspace = useCallback(async (serialized: string) => {
+    try { setSnapshot(await workspaceRepository.importSnapshot(serialized)) }
+    catch { setError('This file is not a valid Planora workspace backup.') }
+  }, [])
+
   const access = useMemo(() => snapshot ? permissions[snapshot.session.role] : permissions.viewer, [snapshot])
-  return { snapshot, error, clearError: () => setError(null), saveTask, moveTask, setRole, addComment, markNotificationsRead, updatePreferences, inviteMember, createCalendarEvent, access }
+  return { snapshot, error, clearError: () => setError(null), saveTask, moveTask, setRole, addComment, markNotificationsRead, updatePreferences, inviteMember, createCalendarEvent, exportWorkspace, importWorkspace, access }
 }

@@ -112,6 +112,18 @@ class LocalWorkspaceRepository implements WorkspaceRepository {
     return clone(snapshot)
   }
 
+  async exportSnapshot() {
+    return JSON.stringify(read(), null, 2)
+  }
+
+  async importSnapshot(serialized: string) {
+    const candidate = JSON.parse(serialized) as Partial<WorkspaceSnapshot>
+    if (candidate.version !== 2 || !candidate.workspace?.id || !Array.isArray(candidate.tasks) || !Array.isArray(candidate.projects) || !Array.isArray(candidate.users)) throw new Error('Invalid Planora workspace backup')
+    const snapshot = candidate as WorkspaceSnapshot
+    write(snapshot)
+    return clone(snapshot)
+  }
+
   async reset() {
     const snapshot = clone(initialSnapshot)
     write(snapshot)

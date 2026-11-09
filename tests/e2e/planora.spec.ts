@@ -47,3 +47,17 @@ test('core navigation works from the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
 })
+
+test('global search opens matching task details', async ({ page }) => {
+  await page.keyboard.press('Control+k')
+  await page.getByRole('textbox', { name: 'Global search' }).fill('billing')
+  await page.getByRole('button', { name: /QA billing flow/ }).click()
+  await expect(page.getByText('Task details')).toBeVisible()
+})
+
+test('report export downloads a CSV file', async ({ page }) => {
+  await page.getByRole('button', { name: 'Reports' }).click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export CSV' }).click()
+  expect((await download).suggestedFilename()).toBe('planora-task-report.csv')
+})
