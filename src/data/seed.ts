@@ -3,7 +3,7 @@ import type { WorkspaceSnapshot } from './types'
 const now = '2026-11-09T08:00:00.000Z'
 
 export const initialSnapshot: WorkspaceSnapshot = {
-  version: 1,
+  version: 2,
   workspace: { id: 'ws_planora', name: 'Planora Product', slug: 'planora-product' },
   users: [
     { id: 'usr_aylin', code: 'AM', name: 'Aylin Mammadli', jobTitle: 'Product Designer', color: '#f59e0b' },
@@ -38,4 +38,29 @@ export const initialSnapshot: WorkspaceSnapshot = {
     { id: 8, workspaceId: 'ws_planora', projectId: 'prj_growth', title: 'Q4 stakeholder report', project: 'Growth Analytics', status: 'Completed', priority: 'Low', due: 'Nov 05', assignees: ['NA'], comments: 5, files: 6, description: 'Package the Q4 performance narrative and supporting charts for leadership.', order: 1, updatedAt: now },
   ],
   session: { userId: 'usr_leyla', workspaceId: 'ws_planora', role: 'admin' },
+  comments: [
+    { id: 'cmt_1', taskId: 5, authorId: 'usr_elvin', body: 'The retry flow is ready for a final review. @TS can you verify the webhook response?', mentionCodes: ['TS'], createdAt: '2026-11-09T07:40:00.000Z' },
+    { id: 'cmt_2', taskId: 5, authorId: 'usr_tural', body: 'Verified. I attached the latest API response sample.', mentionCodes: [], attachmentName: 'billing-response.json', createdAt: '2026-11-09T07:52:00.000Z' },
+  ],
+  activity: [
+    { id: 'act_1', workspaceId: 'ws_planora', actorId: 'usr_elvin', kind: 'comment', summary: 'commented on QA billing flow', createdAt: '2026-11-09T07:40:00.000Z' },
+    { id: 'act_2', workspaceId: 'ws_planora', actorId: 'usr_rauf', kind: 'task_moved', summary: 'moved Navigation accessibility to Completed', createdAt: '2026-11-09T07:15:00.000Z' },
+  ],
+  notifications: [
+    { id: 'not_1', userId: 'usr_leyla', title: 'Task ready for review', detail: 'Finalize launch checklist moved to Review.', read: false, createdAt: '2026-11-09T07:45:00.000Z' },
+    { id: 'not_2', userId: 'usr_leyla', title: 'New mention', detail: 'Aylin mentioned you in Create empty states.', read: false, createdAt: '2026-11-09T07:30:00.000Z' },
+  ],
+  preferences: [
+    { userId: 'usr_leyla', taskUpdates: true, mentions: true, weeklyDigest: true },
+    { userId: 'usr_aylin', taskUpdates: true, mentions: true, weeklyDigest: false },
+    { userId: 'usr_rauf', taskUpdates: true, mentions: true, weeklyDigest: false },
+    { userId: 'usr_tural', taskUpdates: true, mentions: true, weeklyDigest: false },
+    { userId: 'usr_nigar', taskUpdates: false, mentions: true, weeklyDigest: true },
+    { userId: 'usr_elvin', taskUpdates: true, mentions: true, weeklyDigest: false },
+  ],
+  invitations: [],
+  calendarEvents: [
+    { id: 'evt_1', workspaceId: 'ws_planora', title: 'Design critique', day: 10, color: '#4f46e5' },
+    { id: 'evt_2', workspaceId: 'ws_planora', title: 'Release planning', day: 17, color: '#ec4899' },
+  ],
 }

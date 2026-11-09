@@ -21,10 +21,12 @@ The milestone uses a browser repository adapter so the frontend works without an
 
 ## Milestone 3 — Collaboration
 
-- [ ] Add task comments, attachments, mentions, and an activity log.
-- [ ] Add notifications and user preferences.
-- [ ] Implement project and team invitation flows.
-- [ ] Add calendar event creation and deadline editing.
+- [x] Add task comments, attachment metadata, mentions, and an activity log.
+- [x] Add notifications and user preferences.
+- [x] Implement project and team invitation flows.
+- [x] Add calendar event creation and deadline editing.
+
+Collaboration records use schema version 2 and migrate existing version 1 browser data in place. See [Collaboration model](COLLABORATION.md).
 
 ## Milestone 4 — Quality and release
 

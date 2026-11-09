@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { workspaceRepository } from './repository'
-import type { Task, TaskStatus, WorkspaceRole, WorkspaceSnapshot } from './types'
+import type { Task, TaskStatus, UserPreferences, WorkspaceRole, WorkspaceSnapshot } from './types'
 
 const permissions = {
   admin: { manageTasks: true, manageMembers: true, exportReports: true },
@@ -46,6 +46,35 @@ export function useWorkspace() {
     setSnapshot(current => current ? { ...current, session } : current)
   }, [])
 
+  const addComment = useCallback(async (taskId: number, body: string, attachmentName?: string) => {
+    if (!snapshot || !permissions[snapshot.session.role].manageTasks) return
+    try { setSnapshot(await workspaceRepository.addComment(taskId, body, attachmentName)) }
+    catch { setError('The comment could not be added.') }
+  }, [snapshot])
+
+  const markNotificationsRead = useCallback(async () => {
+    if (!snapshot) return
+    const notifications = await workspaceRepository.markNotificationsRead(snapshot.session.userId)
+    setSnapshot(current => current ? { ...current, notifications } : current)
+  }, [snapshot])
+
+  const updatePreferences = useCallback(async (preferences: UserPreferences) => {
+    const saved = await workspaceRepository.updatePreferences(preferences)
+    setSnapshot(current => current ? { ...current, preferences: current.preferences.map(item => item.userId === saved.userId ? saved : item) } : current)
+  }, [])
+
+  const inviteMember = useCallback(async (email: string, role: WorkspaceRole, projectId?: string) => {
+    if (!snapshot || !permissions[snapshot.session.role].manageMembers) return
+    try { setSnapshot(await workspaceRepository.inviteMember(email, role, projectId)) }
+    catch { setError('The invitation could not be saved.') }
+  }, [snapshot])
+
+  const createCalendarEvent = useCallback(async (title: string, day: number, color: string) => {
+    if (!snapshot || !permissions[snapshot.session.role].manageTasks) return
+    try { setSnapshot(await workspaceRepository.createCalendarEvent(title, day, color)) }
+    catch { setError('The calendar event could not be created.') }
+  }, [snapshot])
+
   const access = useMemo(() => snapshot ? permissions[snapshot.session.role] : permissions.viewer, [snapshot])
-  return { snapshot, error, clearError: () => setError(null), saveTask, moveTask, setRole, access }
+  return { snapshot, error, clearError: () => setError(null), saveTask, moveTask, setRole, addComment, markNotificationsRead, updatePreferences, inviteMember, createCalendarEvent, access }
 }

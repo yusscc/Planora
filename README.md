@@ -22,6 +22,8 @@ Use `npm run build` and `npm run lint` before submitting changes.
 - Delivery reports
 - Versioned local persistence behind a typed repository contract
 - Persisted workspace sessions with admin, member, and viewer permissions
+- Task discussions, mentions, notification preferences, and activity history
+- Workspace invitations and shared calendar events
 
 The UI follows Planora's indigo design system with an 8px spacing scale, Inter typography, accessible controls, and responsive layouts.
 
