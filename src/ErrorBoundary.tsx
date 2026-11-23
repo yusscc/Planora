@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { captureDiagnostic } from './observability'
+import { readLang, translate } from './i18n'
 
 type Props = { children: ReactNode }
 type State = { failed: boolean }
@@ -14,7 +15,10 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   render() {
-    if (this.state.failed) return <main className="fatal-error"><div><strong>Planora hit an unexpected error</strong><p>Your workspace data is still safe. Reload the app to continue.</p><button onClick={() => window.location.reload()}>Reload Planora</button></div></main>
+    if (this.state.failed) {
+      const lang = readLang()
+      return <main className="fatal-error"><div><strong>{translate(lang, 'fatal.title')}</strong><p>{translate(lang, 'fatal.text')}</p><button className="btn primary" onClick={() => window.location.reload()}>{translate(lang, 'fatal.reload')}</button></div></main>
+    }
     return this.props.children
   }
 }

@@ -1,7 +1,7 @@
 export type TaskStatus = 'Backlog' | 'In Progress' | 'Review' | 'Completed'
 export type TaskPriority = 'Low' | 'Medium' | 'High'
 export type WorkspaceRole = 'admin' | 'member' | 'viewer'
-export type ActivityKind = 'comment' | 'task_updated' | 'task_moved' | 'invite_sent' | 'event_created'
+export type ActivityKind = 'comment' | 'task_updated' | 'task_moved' | 'invite_sent' | 'event_created' | 'project_created'
 
 export type User = {
   id: string
@@ -29,11 +29,13 @@ export type Project = {
   name: string
   icon: string
   color: string
-  progress: number
-  taskCount: number
+  description?: string
+  /** ISO day, YYYY-MM-DD */
   due: string
   memberCodes: string[]
 }
+
+export type ChecklistItem = { id: string; text: string; done: boolean }
 
 export type Task = {
   id: number
@@ -43,6 +45,7 @@ export type Task = {
   project: string
   status: TaskStatus
   priority: TaskPriority
+  /** ISO day, YYYY-MM-DD */
   due: string
   assignees: string[]
   comments: number
@@ -50,6 +53,8 @@ export type Task = {
   description: string
   order: number
   updatedAt: string
+  /** Small to-do steps inside a task (subtasks). */
+  checklist?: ChecklistItem[]
 }
 
 export type Session = {
@@ -74,6 +79,10 @@ export type ActivityEvent = {
   actorId: string
   kind: ActivityKind
   summary: string
+  /** Untranslated subject (task title, email, event name) so the feed can be rendered in any language. */
+  target?: string
+  /** Status, role, ISO date or 'created' | 'updated', depending on kind. */
+  extra?: string
   createdAt: string
 }
 
@@ -82,6 +91,8 @@ export type Notification = {
   userId: string
   title: string
   detail: string
+  /** Set for mention notifications so they can be translated. */
+  taskTitle?: string
   read: boolean
   createdAt: string
 }
@@ -107,7 +118,8 @@ export type CalendarEvent = {
   id: string
   workspaceId: string
   title: string
-  day: number
+  /** ISO day, YYYY-MM-DD */
+  date: string
   color: string
   taskId?: number
 }
@@ -131,13 +143,19 @@ export type WorkspaceSnapshot = {
 export interface WorkspaceRepository {
   getSnapshot(): Promise<WorkspaceSnapshot>
   saveTask(task: Task): Promise<Task>
+  deleteTask(taskId: number): Promise<WorkspaceSnapshot>
   moveTask(taskId: number, status: TaskStatus, order: number): Promise<Task>
   updateSession(role: WorkspaceRole): Promise<Session>
+  /** Signs a workspace member in; their membership decides the role. */
+  startSession(userId: string): Promise<WorkspaceSnapshot>
+  /** Creates or updates a person; a new person joins with `role`. */
+  saveUser(user: User, role?: WorkspaceRole): Promise<WorkspaceSnapshot>
   addComment(taskId: number, body: string, attachmentName?: string): Promise<WorkspaceSnapshot>
   markNotificationsRead(userId: string): Promise<Notification[]>
   updatePreferences(preferences: UserPreferences): Promise<UserPreferences>
   inviteMember(email: string, role: WorkspaceRole, projectId?: string): Promise<WorkspaceSnapshot>
-  createCalendarEvent(title: string, day: number, color: string): Promise<WorkspaceSnapshot>
+  createCalendarEvent(title: string, date: string, color: string): Promise<WorkspaceSnapshot>
+  saveProject(project: Project): Promise<WorkspaceSnapshot>
   exportSnapshot(): Promise<string>
   importSnapshot(serialized: string): Promise<WorkspaceSnapshot>
   reset(): Promise<WorkspaceSnapshot>
