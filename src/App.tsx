@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type FormEvent, type ReactNode } from 'react'
 import {
-  AlertTriangle, ArrowUpRight, BarChart3, Bell, CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight,
+  AlertTriangle, ArrowUpRight, BarChart3, Bell, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronsUp, Equal,
   CircleDot, Clock3, Download, FolderKanban, KeyRound, Layers3, LayoutDashboard, ListChecks, LogOut, Menu, MessageSquare,
   Palette, Paperclip, Plus, Search, Send, Settings, Trash2, Upload, UserPlus, UserRound, Users, X,
 } from 'lucide-react'
@@ -84,9 +84,20 @@ function AvatarStack({ codes }: { codes: string[] }) {
   return <span className="avatar-stack">{codes.map(code => <Avatar key={code} code={code} small />)}</span>
 }
 
+const PRIORITY_ICON = { High: ChevronsUp, Medium: Equal, Low: ChevronDown }
+function PriorityIcon({ priority }: { priority: Priority }) {
+  const Icon = PRIORITY_ICON[priority]
+  return <Icon size={14} strokeWidth={2.4} className={`prio-icon ${priority.toLowerCase()}`} aria-hidden="true" />
+}
+
 function PriorityBadge({ priority }: { priority: Priority }) {
   const { t } = useI18n()
-  return <span className={`badge ${priority.toLowerCase()}`}>{t(`priority.${priority}`)}</span>
+  return <span className={`badge ${priority.toLowerCase()}`}><PriorityIcon priority={priority} />{t(`priority.${priority}`)}</span>
+}
+
+/** Jira-style key: project code plus task number, e.g. WP-3. */
+function taskKey(task: Task, projects: Project[]) {
+  return `${projects.find(project => project.id === task.projectId)?.icon ?? 'TASK'}-${task.id}`
 }
 
 function StatusLabel({ status }: { status: Status }) {
@@ -282,7 +293,7 @@ function Tasks({ openTask, newTask, canEdit, projectFilter, setProjectFilter }: 
 }
 
 function Kanban({ moveTask, openTask, newTask, canEdit }: { moveTask: (id: number, status: Status) => void; openTask: (task: Task) => void; newTask: (status?: Status) => void; canEdit: boolean }) {
-  const { tasks } = useWorkspaceData()
+  const { tasks, projects } = useWorkspaceData()
   const { t, tc } = useI18n()
   const [dragging, setDragging] = useState<number | null>(null)
   const [over, setOver] = useState<Status | null>(null)
@@ -305,6 +316,7 @@ function Kanban({ moveTask, openTask, newTask, canEdit }: { moveTask: (id: numbe
             onClick={() => openTask(task)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openTask(task) } }}>
             <div className="row-between"><span className="muted small">{tc(task.project)}</span><PriorityBadge priority={task.priority} /></div>
             <h3>{tc(task.title)}</h3>
+            <span className="card-key">{taskKey(task, projects)}</span>
             <div className="row-between"><AvatarStack codes={task.assignees} /><span className="card-counts"><ChecklistCount task={task} /><span><MessageSquare size={13} />{task.comments}</span><span><Paperclip size={13} />{task.files}</span><DueDate due={task.due} done={task.status === 'Completed'} /></span></div>
           </article>)}
           {!items.length && <p className="column-empty">{t('kanban.empty')}</p>}
@@ -428,7 +440,8 @@ function Reports({ canExport }: { canExport: boolean }) {
 }
 
 function TaskModal({ task, isNew, close, save, remove, addComment, readOnly }: { task: Task; isNew: boolean; close: () => void; save: (task: Task) => void; remove: (taskId: number) => void; addComment: (taskId: number, body: string, attachmentName?: string) => void; readOnly: boolean }) {
-  const { projects, comments, users } = useWorkspaceData()
+  const { projects, comments, users, session } = useWorkspaceData()
+  const currentCode = users.find(user => user.id === session.userId)?.code ?? '??'
   const { t, tc, when } = useI18n()
   // Demo content is shown translated; untouched fields keep their original stored text.
   const [draft, setDraft] = useState({ ...task, title: tc(task.title), description: tc(task.description) })
@@ -454,36 +467,63 @@ function TaskModal({ task, isNew, close, save, remove, addComment, readOnly }: {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const deleteTask = () => { remove(task.id); close() }
   const heading = isNew ? t('task.create') : t('task.details')
-  return <Modal label={heading} onClose={close} wide><form className="task-form" onSubmit={submit} noValidate>
-    <div className="modal-header"><div><span className="task-id">TASK-{String(draft.id).padStart(3, '0')}</span><h2>{heading}</h2></div><button type="button" className="icon-btn" aria-label={t('action.close')} onClick={close}><X size={18} /></button></div>
-    <div className="modal-body">
-      {readOnly && <div className="note">{t('task.readOnly')}</div>}
-      <fieldset disabled={readOnly}>
-        <label className="field"><span>{t('task.name')}</span><input value={draft.title} placeholder={t('task.namePlaceholder')} onChange={event => { set({ title: event.target.value }); setError('') }} autoFocus={!readOnly} aria-invalid={Boolean(error)} /></label>
-        {error && <p className="field-error" role="alert">{error}</p>}
-        <label className="field"><span>{t('task.description')}</span><textarea rows={3} value={draft.description} onChange={event => set({ description: event.target.value })} /></label>
-        <div className="field-grid">
-          <div className="field"><span>{t('task.status')}</span><Dropdown label={t('task.status')} disabled={readOnly} value={draft.status} onChange={value => set({ status: value })} options={STATUSES.map(value => ({ value, label: t(`status.${value}`), icon: <i className={`status-dot ${statusClass(value)}`} /> }))} /></div>
-          <div className="field"><span>{t('task.priority')}</span><Dropdown label={t('task.priority')} disabled={readOnly} value={draft.priority} onChange={value => set({ priority: value })} options={PRIORITIES.map(value => ({ value, label: t(`priority.${value}`) }))} /></div>
-          <div className="field"><span>{t('task.project')}</span><Dropdown label={t('task.project')} disabled={readOnly} value={draft.projectId} onChange={id => { const project = projects.find(item => item.id === id); if (project) set({ projectId: project.id, project: project.name }) }} options={projects.map(project => ({ value: project.id, label: tc(project.name), icon: <i className="color-dot" style={{ background: project.color }} /> }))} /></div>
-          <div className="field"><span>{t('task.due')}</span>{readOnly ? <span className="dropdown date-field" aria-disabled="true"><CalendarDays size={15} /><DueDate due={draft.due} /></span> : <DatePicker label={t('task.due')} value={draft.due} onChange={due => set({ due })} />}</div>
-        </div>
-        <div className="field"><span>{t('task.assignees')}</span><div className="assignees">{users.map(user => <button type="button" key={user.id} className={`assignee${draft.assignees.includes(user.code) ? ' on' : ''}`} aria-pressed={draft.assignees.includes(user.code)} onClick={() => toggleAssignee(user.code)}><Avatar code={user.code} small />{tc(user.name).split(' ')[0]}</button>)}</div></div>
-      </fieldset>
-      <Checklist items={draft.checklist ?? []} onChange={checklist => set({ checklist })} readOnly={readOnly} />
-      {!isNew && <section className="comments">
-        <div className="comments-title"><strong>{t('task.discussion')}</strong><span>{taskComments.length}</span></div>
-        {taskComments.map(item => {
-          const author = users.find(user => user.id === item.authorId)
-          return <article className="comment" key={item.id}><Avatar code={author?.code ?? '??'} small /><div><p><strong>{tc(author?.name ?? '')}</strong><time>{when(item.createdAt)}</time></p><span>{tc(item.body)}</span>{item.attachmentName && <small><Paperclip size={12} />{item.attachmentName}</small>}</div></article>
-        })}
-        {!taskComments.length && <p className="muted small">{t('task.noComments')}</p>}
-        {!readOnly && <div className="composer"><textarea rows={2} value={comment} onChange={event => setComment(event.target.value)} placeholder={t('task.commentPlaceholder')} aria-label={t('task.commentPlaceholder')} /><div><label><Paperclip size={14} /><input value={attachment} onChange={event => setAttachment(event.target.value)} placeholder={t('task.attachment')} aria-label={t('task.attachment')} /></label><button type="button" className="btn primary sm" onClick={postComment} disabled={!comment.trim()}><Send size={14} />{t('task.post')}</button></div></div>}
-      </section>}
+  const project = projects.find(item => item.id === draft.projectId)
+  return <Modal label={heading} onClose={close} wide><form className="task-form issue" onSubmit={submit} noValidate>
+    <header className="issue-top">
+      <nav className="issue-crumbs" aria-label={t('task.project')}>
+        <span className="project-icon xs" style={{ '--c': project?.color } as CSSProperties}>{project?.icon}</span>
+        <span>{tc(project?.name ?? draft.project)}</span><ChevronRight size={14} aria-hidden="true" />
+        <span className="issue-key">{taskKey(draft, projects)}</span>
+      </nav>
+      <h2 className="sr-only">{heading}</h2>
+      <div className="issue-actions">
+        {!isNew && !readOnly && <button type="button" className="icon-btn" aria-label={t('task.delete')} title={t('task.delete')} onClick={() => setConfirmingDelete(true)}><Trash2 size={16} /></button>}
+        <button type="button" className="icon-btn" aria-label={t('action.close')} onClick={close}><X size={18} /></button>
+      </div>
+    </header>
+    <div className="issue-body">
+      <div className="issue-main">
+        {readOnly && <div className="note">{t('task.readOnly')}</div>}
+        <fieldset disabled={readOnly}>
+          <textarea className="issue-title" rows={1} value={draft.title} placeholder={t('task.namePlaceholder')} aria-label={t('task.name')} aria-invalid={Boolean(error)} autoFocus={!readOnly && isNew}
+            onChange={event => { set({ title: event.target.value.replace(/\n/g, ' ') }); setError('') }} onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />
+          {error && <p className="field-error" role="alert">{error}</p>}
+          <section className="issue-section"><h3>{t('task.description')}</h3>
+            <textarea className="issue-desc" rows={4} value={draft.description} placeholder={t('task.descriptionPlaceholder')} aria-label={t('task.description')} onChange={event => set({ description: event.target.value })} />
+          </section>
+        </fieldset>
+        <Checklist items={draft.checklist ?? []} onChange={checklist => set({ checklist })} readOnly={readOnly} />
+        {!isNew && <section className="comments">
+          <div className="comments-title"><strong>{t('task.discussion')}</strong><span>{taskComments.length}</span></div>
+          {!readOnly && <div className="composer-row"><Avatar code={currentCode} small /><div className="composer"><textarea rows={2} value={comment} onChange={event => setComment(event.target.value)} placeholder={t('task.commentPlaceholder')} aria-label={t('task.commentPlaceholder')} /><div><label><Paperclip size={14} /><input value={attachment} onChange={event => setAttachment(event.target.value)} placeholder={t('task.attachment')} aria-label={t('task.attachment')} /></label><button type="button" className="btn primary sm" onClick={postComment} disabled={!comment.trim()}><Send size={14} />{t('task.post')}</button></div></div></div>}
+          {taskComments.map(item => {
+            const author = users.find(user => user.id === item.authorId)
+            return <article className="comment" key={item.id}><Avatar code={author?.code ?? '??'} small /><div><p><strong>{tc(author?.name ?? '')}</strong><time>{when(item.createdAt)}</time></p><span>{tc(item.body)}</span>{item.attachmentName && <small><Paperclip size={12} />{item.attachmentName}</small>}</div></article>
+          })}
+          {!taskComments.length && <p className="muted small">{t('task.noComments')}</p>}
+        </section>}
+      </div>
+      <aside className="issue-side">
+        <Dropdown label={t('task.status')} disabled={readOnly} className={`status-pick ${statusClass(draft.status)}`} value={draft.status} onChange={value => set({ status: value })} options={STATUSES.map(value => ({ value, label: t(`status.${value}`), icon: <i className={`status-dot ${statusClass(value)}`} /> }))} />
+        <section className="issue-details">
+          <h3>{t('task.detailsPanel')}</h3>
+          <dl>
+            <dt className="wide">{t('task.assignees')}</dt>
+            <dd className="wide"><div className="assignees">{users.map(user => <button type="button" key={user.id} disabled={readOnly} className={`assignee${draft.assignees.includes(user.code) ? ' on' : ''}`} aria-pressed={draft.assignees.includes(user.code)} onClick={() => toggleAssignee(user.code)}><Avatar code={user.code} small />{tc(user.name).split(' ')[0]}</button>)}</div></dd>
+            <dt>{t('task.priority')}</dt>
+            <dd><Dropdown label={t('task.priority')} disabled={readOnly} className="ghost" value={draft.priority} onChange={value => set({ priority: value })} options={PRIORITIES.map(value => ({ value, label: t(`priority.${value}`), icon: <PriorityIcon priority={value} /> }))} /></dd>
+            <dt>{t('task.project')}</dt>
+            <dd><Dropdown label={t('task.project')} disabled={readOnly} className="ghost" value={draft.projectId} onChange={id => { const next = projects.find(item => item.id === id); if (next) set({ projectId: next.id, project: next.name }) }} options={projects.map(item => ({ value: item.id, label: tc(item.name), icon: <i className="color-dot" style={{ background: item.color }} /> }))} /></dd>
+            <dt>{t('task.due')}</dt>
+            <dd>{readOnly ? <span className="dropdown ghost date-field" aria-disabled="true"><CalendarDays size={15} /><DueDate due={draft.due} /></span> : <DatePicker label={t('task.due')} value={draft.due} onChange={due => set({ due })} />}</dd>
+          </dl>
+        </section>
+        {!isNew && <p className="issue-meta"><Clock3 size={13} aria-hidden="true" />{t('task.updated', { when: when(task.updatedAt) })}</p>}
+      </aside>
     </div>
     {confirmingDelete
       ? <div className="modal-footer confirm" role="alertdialog" aria-label={t('task.delete')}><p>{t('task.deleteConfirm', { task: tc(task.title) })}</p><button type="button" className="btn outline" onClick={() => setConfirmingDelete(false)} autoFocus>{t('action.cancel')}</button><button type="button" className="btn danger-solid" onClick={deleteTask}><Trash2 size={15} />{t('task.deleteYes')}</button></div>
-      : <div className="modal-footer">{!isNew && !readOnly && <button type="button" className="btn danger" onClick={() => setConfirmingDelete(true)}><Trash2 size={15} />{t('task.delete')}</button>}<button type="button" className="btn outline" onClick={close}>{t('action.cancel')}</button>{!readOnly && <button type="submit" className="btn primary">{t('task.save')}</button>}</div>}
+      : <div className="modal-footer"><button type="button" className="btn outline" onClick={close}>{readOnly ? t('action.close') : t('action.cancel')}</button>{!readOnly && <button type="submit" className="btn primary">{t('task.save')}</button>}</div>}
   </form></Modal>
 }
 

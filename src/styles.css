@@ -654,3 +654,72 @@ input, textarea { caret-color: var(--accent); }
   .calendar-grid.head span { padding: 8px 4px; text-align: center; font-size: 11px; }
   .calendar-day > b { margin: 0 auto; }
 }
+
+/* Task details — Jira-style issue view: content on the left, status + details panel on the right. */
+.modal.wide:has(.issue) { width: min(1040px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; overflow: hidden; }
+.issue { min-height: 0; flex: 1; }
+.issue fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.issue-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 22px; border-bottom: 1px solid var(--border); }
+.issue-crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--muted-fg); }
+.issue-crumbs > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.issue-key { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
+.project-icon.xs { width: 22px; height: 22px; border-radius: 5px; font-size: 9.5px; }
+.issue-actions { display: flex; gap: 2px; }
+.issue-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; min-height: 0; flex: 1; overflow: hidden; }
+.issue-main { overflow: auto; padding: 18px 28px 28px 22px; display: flex; flex-direction: column; gap: 22px; }
+.issue-side { overflow: auto; padding: 18px 22px 22px; border-left: 1px solid var(--border); background: var(--subtle); display: flex; flex-direction: column; gap: 16px; }
+.issue-title { width: 100%; resize: none; field-sizing: content; min-height: 40px; border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 4px 8px; margin-left: -9px; font-size: 22px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }
+.issue-title:hover:not(:disabled), .issue-desc:hover:not(:disabled) { background: var(--muted); }
+.issue-title:focus, .issue-desc:focus { outline: 0; border-color: var(--ring); background: var(--card); box-shadow: 0 0 0 3px rgb(161 161 170 / .2); }
+.issue-title[aria-invalid="true"] { border-color: var(--danger); }
+.issue-section { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.issue-section h3, .issue-details h3, .issue .checklist-head strong, .issue .comments-title strong { font-size: 13px; font-weight: 600; color: var(--fg); }
+.issue-desc { width: 100%; resize: vertical; min-height: 96px; border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 8px 9px; margin-left: -9px; font-size: 14px; line-height: 1.6; color: var(--fg-2); }
+.issue .checklist, .issue .comments { border-top: 0; padding-top: 0; margin-top: 0; }
+.composer-row { display: flex; gap: 10px; align-items: flex-start; }
+.composer-row .composer { flex: 1; background: var(--card); }
+.issue .comment { padding-top: 2px; }
+
+.dropdown.status-pick { align-self: flex-start; height: 34px; padding: 0 12px; font-weight: 600; border-color: transparent; color: #fff; background: var(--backlog); box-shadow: none; }
+.dropdown.status-pick .dropdown-chevron { color: currentColor; opacity: .85; }
+.dropdown.status-pick .status-dot { display: none; }
+.dropdown.status-pick.backlog { color: var(--fg); background: var(--muted); border-color: var(--border); }
+.dropdown.status-pick.in-progress { background: var(--in-progress); }
+.dropdown.status-pick.review { background: var(--review); }
+.dropdown.status-pick.completed { background: var(--completed); }
+.dropdown.status-pick:hover:not(:disabled) { filter: brightness(1.08); }
+
+.issue-details { border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.issue-details h3 { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+.issue-details dl { margin: 0; padding: 8px 14px 12px; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 6px 10px; }
+.issue-details dt { font-size: 12.5px; color: var(--muted-fg); align-self: start; padding-top: 8px; }
+.issue-details dd { margin: 0; min-width: 0; }
+.issue-details .wide { grid-column: 1 / -1; padding-top: 2px; }
+.issue-details dd.wide { margin-bottom: 4px; }
+.issue-details .dropdown { width: 100%; }
+/* Detail-panel fields look like plain values until hovered, as in Jira. */
+.dropdown.ghost, .issue-details .dropdown.date-field { border-color: transparent; box-shadow: none; background: transparent; padding: 0 8px; margin-left: -8px; width: calc(100% + 8px) !important; }
+.dropdown.ghost:hover:not(:disabled), .dropdown.ghost[aria-expanded="true"], .issue-details .dropdown.date-field:hover, .issue-details .dropdown.date-field[aria-expanded="true"] { background: var(--muted); border-color: var(--border); }
+.issue-details .date-field.ghost { display: inline-flex; }
+.issue-details .assignees { gap: 4px; padding: 4px 0; }
+.issue-details .assignee { height: 28px; font-size: 12px; }
+.issue-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-fg); }
+
+.prio-icon { flex-shrink: 0; }
+.prio-icon.high { color: var(--danger); }
+.prio-icon.medium { color: var(--review); }
+.prio-icon.low { color: var(--in-progress); }
+.badge .prio-icon { margin: 0 3px 0 -3px; color: currentColor; }
+.card-key { font-size: 11.5px; font-weight: 600; color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 820px) {
+  .modal.wide:has(.issue) { max-height: calc(100dvh - 16px); }
+  /* One column: title and description, then status and details, then checklist and discussion. */
+  .issue-body { display: flex; flex-direction: column; gap: 20px; overflow: auto; padding: 16px; }
+  .issue-main { display: contents; }
+  .issue-main > * { order: 2; }
+  .issue-main > .note, .issue-main > fieldset { order: 0; }
+  .issue-side { order: 1; overflow: visible; border-left: 0; padding: 0; background: none; }
+  .issue-top { padding: 10px 10px 10px 16px; }
+  .issue-title { font-size: 19px; }
+}
